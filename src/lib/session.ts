@@ -92,7 +92,11 @@ export async function stopSession(): Promise<boolean> {
 /** Starts a session, replacing the previous one. Throws with a readable message on failure. */
 export async function startSession(request: StartRequest): Promise<Session> {
   // Build the arguments first: a bad value must not cost the user their running session.
-  const args = buildArgs(readPreferences(), { seconds: request.seconds, watchPid: request.watched?.pid });
+  const args = buildArgs(readPreferences(), {
+    seconds: request.seconds,
+    watchPid: request.watched?.pid,
+    keepDisplayOn: !request.displayOff,
+  });
   await stopSession();
 
   const pid = await launch(CAFFEINATE, args);

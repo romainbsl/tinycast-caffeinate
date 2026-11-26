@@ -13,6 +13,8 @@ export interface SessionOptions {
   seconds?: number;
   /** Stop when this process exits (`-w`). */
   watchPid?: number;
+  /** Prevent display sleep (`-d`). Never set when the display is meant to go off. */
+  keepDisplayOn?: boolean;
 }
 
 function assertPositiveInteger(name: string, value: number): void {
@@ -25,11 +27,13 @@ function assertPositiveInteger(name: string, value: number): void {
 /**
  * Builds the argument list for `/usr/bin/caffeinate`.
  *
- * Never emits `-d` (it would keep the display lit) nor `-u` (it would wake it). With every
- * assertion switched off no flag group is sent, and caffeinate falls back to its own `-i`.
+ * Emits `-d` only when `keepDisplayOn` asks for it, and never `-u` (it would wake the display).
+ * With every assertion switched off and the display left alone no flag group is sent, and
+ * caffeinate falls back to its own `-i`.
  */
 export function buildArgs(prefs: FlagPrefs, options: SessionOptions): string[] {
   const letters =
+    (options.keepDisplayOn ? "d" : "") +
     (prefs.preventIdleSleep ? "i" : "") + (prefs.preventDiskSleep ? "m" : "") + (prefs.preventSystemSleepOnAC ? "s" : "");
   const args: string[] = [];
   if (letters) args.push(`-${letters}`);

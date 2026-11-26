@@ -46,7 +46,7 @@ export async function startFromDurationArgument(duration: string | undefined, di
 export async function stopAndReport(): Promise<void> {
   try {
     const stopped = await stopSession();
-    await showHUD(stopped ? "caffeinate stopped" : "No caffeinate session to stop");
+    await showHUD(stopped ? "Decaffeinated" : "No caffeinate session to stop");
   } catch (error) {
     await showHUD(`Failed: ${messageOf(error)}`);
   }

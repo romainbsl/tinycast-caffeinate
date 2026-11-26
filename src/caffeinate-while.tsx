@@ -48,8 +48,8 @@ export default function Command() {
           actions={
             <ActionPanel>
               <Action
-                title="Keep Awake While It Runs"
-                icon={Icon.Clock}
+                title="Keep Awake While It Runs, Display On"
+                icon={Icon.Eye}
                 onAction={() => watch(process, false)}
               />
               <Action

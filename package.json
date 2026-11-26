@@ -39,12 +39,14 @@
       "name": "caffeinate-system",
       "title": "Caffeinate — Keep Awake",
       "subtitle": "Caffeinate",
-      "description": "Prevents system sleep; the display follows its usual settings.",
+      "description": "Keeps the Mac awake and the display on.",
       "mode": "no-view",
       "keywords": [
         "keep awake",
         "prevent sleep",
-        "insomnia"
+        "insomnia",
+        "display on",
+        "screen on"
       ],
       "arguments": [
         {
@@ -70,13 +72,13 @@
     },
     {
       "name": "stop",
-      "title": "Stop Caffeinate",
+      "title": "Decaffeinate",
       "subtitle": "Caffeinate",
       "description": "Stops the caffeinate session started by this extension.",
       "mode": "no-view",
       "keywords": [
         "stop",
-        "decaffeinate",
+        "stop caffeinate",
         "off"
       ]
     },

@@ -21,9 +21,19 @@ describe("buildArgs", () => {
     assert.deepEqual(buildArgs(none, {}), []);
   });
 
-  test("never emits -d or -u", () => {
-    const joined = buildArgs(all, { seconds: 60, watchPid: 42 }).join(" ");
-    assert.doesNotMatch(joined, /-[a-z]*[du]/);
+  test("never emits -u", () => {
+    const joined = buildArgs(all, { seconds: 60, watchPid: 42, keepDisplayOn: true }).join(" ");
+    assert.doesNotMatch(joined, /-[a-z]*u/);
+  });
+
+  test("emits -d only with keepDisplayOn", () => {
+    assert.doesNotMatch(buildArgs(all, { seconds: 60, watchPid: 42 }).join(" "), /-[a-z]*d/);
+    assert.doesNotMatch(buildArgs(all, { keepDisplayOn: false }).join(" "), /-[a-z]*d/);
+    assert.deepEqual(buildArgs(all, { keepDisplayOn: true }), ["-dims"]);
+  });
+
+  test("sends -d alone when every assertion is off but the display is kept on", () => {
+    assert.deepEqual(buildArgs(none, { keepDisplayOn: true }), ["-d"]);
   });
 
   test("adds -t for a duration", () => {

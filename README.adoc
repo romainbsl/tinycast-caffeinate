@@ -17,17 +17,17 @@ A https://github.com/abue-ammar/tinycast[Tinycast] extension (Raycast format) th
 | Keeps the Mac awake and turns the display off (`pmset displaysleepnow`) after a short delay.
 
 | Caffeinate — Keep Awake
-| Keeps the Mac awake; the display follows its usual settings.
+| Keeps the Mac awake and the display on (`-d`).
 
 | Caffeinate — While Process Runs
 | Filterable list of your processes.
-↵ keeps the Mac awake as long as the process runs (`-w`), ⌘↵ does the same and turns the display off.
+↵ keeps the Mac and the display awake as long as the process runs (`-w`), ⌘↵ keeps the Mac awake and turns the display off.
 
-| Stop Caffeinate
+| Decaffeinate
 | Stops the session started by the extension.
 
 | Caffeinate — Menu Bar
-| Filled or empty cup icon, mode, remaining time, _Stop_, and start menus for 15m / 30m / 1h / 2h / unlimited.
+| Filled or empty cup icon, mode, remaining time, _Decaffeinate_, and start menus for 15m / 30m / 1h / 2h / unlimited.
 |===
 
 The first two commands take a *duration* argument, left empty for unlimited: `30m`, `2h`, `1h30`, `90s`, `1.5h`, `45` (minutes).
@@ -38,7 +38,8 @@ The maximum is 7 days.
 
 * *-i*, *-s*, *-m*: flags passed to `caffeinate`, all checked by default (`-ims`).
 If all three are unchecked, `caffeinate` applies its own `-i`.
-The extension never sends `-d` or `-u`.
+Keep Awake modes add `-d` to keep the display on; Display Off never does.
+The extension never sends `-u`.
 * *Display Off Delay*: 1 s by default (0 to 30).
 It prevents releasing the Return key from waking the display right away.
 
@@ -98,7 +99,7 @@ After an action from the command palette, the extension requests an immediate re
 
 1. _Display Off_, no duration: the display turns off after ~1 s.
 On wake, `pmset -g assertions` shows `PreventUserIdleSystemSleep` without `PreventUserIdleDisplaySleep`.
-2. _Keep Awake_ with `1m`: the assertion goes away after one minute; the icon switches back to empty.
+2. _Keep Awake_ with `1m`: `pmset -g assertions` shows `PreventUserIdleDisplaySleep` and the display stays on; the assertion goes away after one minute; the icon switches back to empty.
 3. _While Process Runs_ on a `sleep 60` started in a terminal: `caffeinate` stops with it; ⌘↵ also turns the display off.
-4. Start a `caffeinate` by hand, then _Stop Caffeinate_: only the extension's one is stopped.
+4. Start a `caffeinate` by hand, then _Decaffeinate_: only the extension's one is stopped.
 5. Invalid duration (`abc`): error message, nothing is started.

@@ -47,7 +47,7 @@ export default function Command() {
         <MenuBarExtra.Section title="Running">
           {/* No action: the item is shown disabled, as a status line. */}
           <MenuBarExtra.Item title={sessionTitle(session)} subtitle={remainingLine(session, Date.now()) ?? undefined} />
-          <MenuBarExtra.Item title="Stop" icon={Icon.Stop} onAction={stopAndReport} />
+          <MenuBarExtra.Item title="Decaffeinate" icon={Icon.Stop} onAction={stopAndReport} />
         </MenuBarExtra.Section>
       ) : null}
       <MenuBarExtra.Section title="Start">

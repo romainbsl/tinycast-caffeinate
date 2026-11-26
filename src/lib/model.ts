@@ -47,7 +47,7 @@ export function parseSession(raw: string | undefined): Session | null {
 function sessionTitle(session: Session): string {
   let title = "Keeping Mac awake";
   if (session.watched) title += ` while "${session.watched.name}" runs`;
-  if (session.displayOff) title += ", display off";
+  title += session.displayOff ? ", display off" : ", display on";
   return title;
 }
 

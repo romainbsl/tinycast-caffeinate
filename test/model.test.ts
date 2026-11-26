@@ -44,7 +44,7 @@ describe("parseSession", () => {
 
 describe("startMessage", () => {
   test("system only", () => {
-    assert.equal(startMessage(base), "Keeping Mac awake");
+    assert.equal(startMessage(base), "Keeping Mac awake, display on");
   });
 
   test("display off", () => {
@@ -52,7 +52,7 @@ describe("startMessage", () => {
   });
 
   test("with a duration", () => {
-    assert.equal(startMessage({ ...base, endsAt: NOW + 1_800_000 }), "Keeping Mac awake for 30m");
+    assert.equal(startMessage({ ...base, endsAt: NOW + 1_800_000 }), "Keeping Mac awake, display on for 30m");
     assert.equal(
       startMessage({ ...base, displayOff: true, endsAt: NOW + 5_400_000 }),
       "Keeping Mac awake, display off for 1h 30m",
@@ -61,7 +61,7 @@ describe("startMessage", () => {
 
   test("while a process runs", () => {
     const watched = { pid: 99, name: "node" };
-    assert.equal(startMessage({ ...base, watched }), "Keeping Mac awake while \"node\" runs");
+    assert.equal(startMessage({ ...base, watched }), "Keeping Mac awake while \"node\" runs, display on");
     assert.equal(
       startMessage({ ...base, watched, displayOff: true }),
       "Keeping Mac awake while \"node\" runs, display off",
