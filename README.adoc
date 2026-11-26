@@ -46,16 +46,32 @@ It prevents releasing the Return key from waking the display right away.
 
 == Installation
 
-1. Tinycast → Settings → Extensions → enable extensions (disabled by default).
-2. Build, then add the `build/` folder:
+Extensions are disabled by default: enable them first in Tinycast → Settings → Extensions.
+
+=== From GitHub
+
+1. Settings → Extensions → _Install from GitHub_ → _Install…_.
+2. In _Repository_, enter `https://github.com/romainbsl/tinycast-caffeinate` (or just `romainbsl/tinycast-caffeinate`).
+3. Leave _Package manager_ on _Automatic_ and click _Install_.
+
+image::docs/images/install-from-github.png[Install from GitHub panel in Tinycast, 700]
+
+Tinycast downloads the sources, installs the dependencies and runs `ray build` itself.
+Node.js and a package manager (pnpm, Bun, Yarn or npm) must be installed on the Mac.
+If they come from mise or Nix, add their directory to _Custom search paths_ (for mise: `~/.local/share/mise/shims`).
+
+GitHub installs do not update on their own: to get a newer version, install again the same way.
+
+=== From a local clone
+
+1. Build the extension:
 +
 [source,bash]
 ----
 npm install
 npm run build        # ray build -e dist -o build
 ----
-+
-Settings → Extensions → _Install New_ → _Add from folder_ → pick `build/`.
+2. Settings → Extensions → _Add from folder_ → _Choose…_ → pick `build/`.
 
 Tinycast has neither `ray develop` nor hot reload: after every change, rebuild and reinstall from the folder.
 
