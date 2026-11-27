@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "tinycast-caffeinate",
   "title": "Caffeinate",
-  "description": "Keep your Mac awake with caffeinate: display off, system only, or while a process runs.",
+  "description": "Keep your Mac awake with caffeinate: the display follows the system, goes off at once, or stays on, with an optional duration or a process to wait for.",
   "icon": "icon.png",
   "author": "romainbsl",
   "categories": [
@@ -15,40 +15,42 @@
   "private": true,
   "commands": [
     {
-      "name": "caffeinate-display-off",
-      "title": "Caffeinate — Display Off",
+      "name": "caffeinate",
+      "title": "Caffeinate",
       "subtitle": "Caffeinate",
-      "description": "Keeps the Mac awake and turns the display off right away.",
-      "mode": "no-view",
-      "keywords": [
-        "display off",
-        "screen off",
-        "sleep display",
-        "keep awake"
-      ],
-      "arguments": [
-        {
-          "name": "duration",
-          "type": "text",
-          "placeholder": "Duration (30m, 1h30…), empty = unlimited",
-          "required": false
-        }
-      ]
-    },
-    {
-      "name": "caffeinate-system",
-      "title": "Caffeinate — Keep Awake",
-      "subtitle": "Caffeinate",
-      "description": "Keeps the Mac awake and the display on.",
+      "description": "Keeps the Mac awake; the display follows the system, goes off right away, or stays on.",
       "mode": "no-view",
       "keywords": [
         "keep awake",
         "prevent sleep",
         "insomnia",
+        "display off",
+        "screen off",
+        "sleep display",
         "display on",
         "screen on"
       ],
       "arguments": [
+        {
+          "name": "display",
+          "type": "dropdown",
+          "placeholder": "Display",
+          "required": false,
+          "data": [
+            {
+              "title": "Display Auto (system decides)",
+              "value": "auto"
+            },
+            {
+              "title": "Display Off (now)",
+              "value": "off"
+            },
+            {
+              "title": "Display On (kept awake)",
+              "value": "on"
+            }
+          ]
+        },
         {
           "name": "duration",
           "type": "text",

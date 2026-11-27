@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 
 import { parseDisplayOffDelay } from "./duration";
 import { buildArgs, type FlagPrefs } from "./flags";
-import { parseSession, type Session } from "./model";
+import { parseSession, type DisplayMode, type Session } from "./model";
 
 const CAFFEINATE = "/usr/bin/caffeinate";
 const PMSET = "/usr/bin/pmset";
@@ -29,8 +29,8 @@ export interface StartRequest {
   seconds?: number;
   /** Stop when this process exits. */
   watched?: { pid: number; name: string };
-  /** Put the display to sleep once started. */
-  displayOff: boolean;
+  /** What to do with the display: leave it to the system, put it to sleep now, or keep it on. */
+  display: DisplayMode;
 }
 
 /** True when `pid` is alive and really is a caffeinate: a recycled pid must never be signalled. */
@@ -95,7 +95,7 @@ export async function startSession(request: StartRequest): Promise<Session> {
   const args = buildArgs(readPreferences(), {
     seconds: request.seconds,
     watchPid: request.watched?.pid,
-    keepDisplayOn: !request.displayOff,
+    keepDisplayOn: request.display === "on",
   });
   await stopSession();
 
@@ -114,7 +114,7 @@ export async function startSession(request: StartRequest): Promise<Session> {
     pid,
     startedAt,
     endsAt: request.seconds === undefined ? null : startedAt + request.seconds * 1000,
-    displayOff: request.displayOff,
+    display: request.display,
     ...(request.watched ? { watched: request.watched } : {}),
   };
   await LocalStorage.setItem(SESSION_KEY, JSON.stringify(session));

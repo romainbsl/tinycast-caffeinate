@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { promisify } from "node:util";
 
 import { startAndReport } from "./lib/actions";
+import type { DisplayMode } from "./lib/model";
 import { parsePs, type ProcessInfo } from "./lib/processes";
 
 const execFileAsync = promisify(execFile);
@@ -32,8 +33,8 @@ export default function Command() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const watch = (process: ProcessInfo, displayOff: boolean) =>
-    startAndReport({ watched: { pid: process.pid, name: process.name }, displayOff });
+  const watch = (process: ProcessInfo, display: DisplayMode) =>
+    startAndReport({ watched: { pid: process.pid, name: process.name }, display });
 
   return (
     <List isLoading={isLoading} searchBarPlaceholder="Filter by name, PID or command line…">
@@ -48,15 +49,21 @@ export default function Command() {
           actions={
             <ActionPanel>
               <Action
-                title="Keep Awake While It Runs, Display On"
+                title="Keep Awake While It Runs, Display Auto"
                 icon={Icon.Eye}
-                onAction={() => watch(process, false)}
+                onAction={() => watch(process, "auto")}
               />
               <Action
                 title="Keep Awake While It Runs, Display Off"
                 icon={Icon.EyeDisabled}
                 shortcut={{ modifiers: ["cmd"], key: "return" }}
-                onAction={() => watch(process, true)}
+                onAction={() => watch(process, "off")}
+              />
+              <Action
+                title="Keep Awake While It Runs, Display On"
+                icon={Icon.Sun}
+                shortcut={{ modifiers: ["opt"], key: "return" }}
+                onAction={() => watch(process, "on")}
               />
             </ActionPanel>
           }

@@ -1,7 +1,7 @@
 import { launchCommand, LaunchType, showHUD } from "@raycast/api";
 
 import { parseDuration } from "./duration";
-import { startMessage } from "./model";
+import { parseDisplayMode, startMessage, type DisplayMode } from "./model";
 import { scheduleDisplayOff, startSession, stopSession, type StartRequest } from "./session";
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -24,7 +24,7 @@ export async function startAndReport(request: StartRequest): Promise<void> {
   try {
     const session = await startSession(request);
     // Scheduled before the HUD: showHUD may close the window, and the wait lives in a detached shell.
-    if (request.displayOff) await scheduleDisplayOff();
+    if (request.display === "off") await scheduleDisplayOff();
     await showHUD(startMessage(session));
   } catch (error) {
     await showHUD(`Failed: ${messageOf(error)}`);
@@ -32,15 +32,20 @@ export async function startAndReport(request: StartRequest): Promise<void> {
   await refreshMenuBar();
 }
 
-/** The two "duration" commands: parse the argument, then start. */
-export async function startFromDurationArgument(duration: string | undefined, displayOff: boolean): Promise<void> {
-  const text = duration ?? "";
+/** The Caffeinate command: parse the duration and the display mode arguments, then start. */
+export async function startFromArguments(args: { duration?: string; display?: string }): Promise<void> {
+  const text = args.duration ?? "";
   const parsed = parseDuration(text);
   if (parsed.kind === "invalid") {
     await showHUD(`Unreadable duration: "${text.trim()}". Try 30m, 1h30, 2h or 45 (minutes).`);
     return;
   }
-  await startAndReport({ seconds: parsed.kind === "seconds" ? parsed.seconds : undefined, displayOff });
+  const display: DisplayMode | null = parseDisplayMode(args.display);
+  if (display === null) {
+    await showHUD(`Unreadable display mode: "${(args.display ?? "").trim()}". Use auto, off or on.`);
+    return;
+  }
+  await startAndReport({ seconds: parsed.kind === "seconds" ? parsed.seconds : undefined, display });
 }
 
 export async function stopAndReport(): Promise<void> {

@@ -1,11 +1,30 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { parseSession, remainingLine, startMessage, type Session } from "../src/lib/model";
+import { parseDisplayMode, parseSession, remainingLine, startMessage, type Session } from "../src/lib/model";
 
 const NOW = 1_700_000_000_000;
 
-const base: Session = { pid: 4242, startedAt: NOW, endsAt: null, displayOff: false };
+const base: Session = { pid: 4242, startedAt: NOW, endsAt: null, display: "on" };
+
+describe("parseDisplayMode", () => {
+  test("empty means auto", () => {
+    assert.equal(parseDisplayMode(undefined), "auto");
+    assert.equal(parseDisplayMode(""), "auto");
+    assert.equal(parseDisplayMode("  "), "auto");
+  });
+
+  test("reads the three modes, ignoring case and spaces", () => {
+    assert.equal(parseDisplayMode("auto"), "auto");
+    assert.equal(parseDisplayMode(" Off "), "off");
+    assert.equal(parseDisplayMode("ON"), "on");
+  });
+
+  test("refuses anything else", () => {
+    assert.equal(parseDisplayMode("dim"), null);
+    assert.equal(parseDisplayMode("of"), null);
+  });
+});
 
 describe("parseSession", () => {
   test("round-trips a stored session", () => {
@@ -13,7 +32,7 @@ describe("parseSession", () => {
       pid: 4242,
       startedAt: NOW,
       endsAt: NOW + 1_800_000,
-      displayOff: true,
+      display: "off",
       watched: { pid: 99, name: "node" },
     };
     assert.deepEqual(parseSession(JSON.stringify(stored)), stored);
@@ -21,6 +40,13 @@ describe("parseSession", () => {
 
   test("accepts a session without limit and without watched process", () => {
     assert.deepEqual(parseSession(JSON.stringify(base)), base);
+  });
+
+  test("reads a session stored by an earlier version, which only knew displayOff", () => {
+    const { display: _display, ...rest } = base;
+    assert.deepEqual(parseSession(JSON.stringify({ ...rest, displayOff: true })), { ...base, display: "off" });
+    assert.deepEqual(parseSession(JSON.stringify({ ...rest, displayOff: false })), { ...base, display: "on" });
+    assert.equal(parseSession(JSON.stringify({ ...rest, displayOff: "yes" })), null);
   });
 
   test("returns null when there is nothing stored", () => {
@@ -37,33 +63,38 @@ describe("parseSession", () => {
     assert.equal(parseSession(JSON.stringify({ ...base, pid: 1.5 })), null);
     assert.equal(parseSession(JSON.stringify({ ...base, startedAt: undefined })), null);
     assert.equal(parseSession(JSON.stringify({ ...base, endsAt: "soon" })), null);
-    assert.equal(parseSession(JSON.stringify({ ...base, displayOff: "yes" })), null);
+    assert.equal(parseSession(JSON.stringify({ ...base, display: "yes" })), null);
+    assert.equal(parseSession(JSON.stringify({ ...base, display: undefined })), null);
     assert.equal(parseSession(JSON.stringify({ ...base, watched: { pid: 1 } })), null);
   });
 });
 
 describe("startMessage", () => {
-  test("system only", () => {
-    assert.equal(startMessage(base), "Keeping Mac awake, display on");
-  });
-
-  test("display off", () => {
-    assert.equal(startMessage({ ...base, displayOff: true }), "Keeping Mac awake, display off");
+  test("names the display mode", () => {
+    assert.equal(startMessage({ ...base, display: "auto" }), "Keeping Mac awake, display auto");
+    assert.equal(startMessage({ ...base, display: "off" }), "Keeping Mac awake, display off");
+    assert.equal(startMessage({ ...base, display: "on" }), "Keeping Mac awake, display on");
   });
 
   test("with a duration", () => {
-    assert.equal(startMessage({ ...base, endsAt: NOW + 1_800_000 }), "Keeping Mac awake, display on for 30m");
     assert.equal(
-      startMessage({ ...base, displayOff: true, endsAt: NOW + 5_400_000 }),
+      startMessage({ ...base, display: "auto", endsAt: NOW + 1_800_000 }),
+      "Keeping Mac awake, display auto for 30m",
+    );
+    assert.equal(
+      startMessage({ ...base, display: "off", endsAt: NOW + 5_400_000 }),
       "Keeping Mac awake, display off for 1h 30m",
     );
   });
 
   test("while a process runs", () => {
     const watched = { pid: 99, name: "node" };
-    assert.equal(startMessage({ ...base, watched }), "Keeping Mac awake while \"node\" runs, display on");
     assert.equal(
-      startMessage({ ...base, watched, displayOff: true }),
+      startMessage({ ...base, watched, display: "auto" }),
+      "Keeping Mac awake while \"node\" runs, display auto",
+    );
+    assert.equal(
+      startMessage({ ...base, watched, display: "off" }),
       "Keeping Mac awake while \"node\" runs, display off",
     );
   });

@@ -2,7 +2,7 @@ import { Color, Icon, launchCommand, LaunchType, MenuBarExtra } from "@raycast/a
 import { useEffect, useState } from "react";
 
 import { startAndReport, stopAndReport } from "./lib/actions";
-import { remainingLine, sessionTitle, type Session } from "./lib/model";
+import { remainingLine, sessionTitle, type DisplayMode, type Session } from "./lib/model";
 import { getActiveSession } from "./lib/session";
 
 const PRESETS: { title: string; seconds?: number }[] = [
@@ -25,13 +25,13 @@ export default function Command() {
 
   const isActive = Boolean(session);
 
-  const startMenu = (title: string, icon: Icon, displayOff: boolean) => (
+  const startMenu = (title: string, icon: Icon, display: DisplayMode) => (
     <MenuBarExtra.Submenu title={title} icon={icon}>
       {PRESETS.map((preset) => (
         <MenuBarExtra.Item
           key={preset.title}
           title={preset.title}
-          onAction={() => startAndReport({ seconds: preset.seconds, displayOff })}
+          onAction={() => startAndReport({ seconds: preset.seconds, display })}
         />
       ))}
     </MenuBarExtra.Submenu>
@@ -51,8 +51,9 @@ export default function Command() {
         </MenuBarExtra.Section>
       ) : null}
       <MenuBarExtra.Section title="Start">
-        {startMenu("Display Off", Icon.EyeDisabled, true)}
-        {startMenu("Keep Awake", Icon.Eye, false)}
+        {startMenu("Display Auto", Icon.Eye, "auto")}
+        {startMenu("Display Off", Icon.EyeDisabled, "off")}
+        {startMenu("Display On", Icon.Sun, "on")}
         <MenuBarExtra.Item
           title="While a Process Runs…"
           icon={Icon.Clock}
